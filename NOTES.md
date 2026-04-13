@@ -17,6 +17,7 @@ Spec + Readme + CLAUDE.md，几乎等同于全部文档了。不用再花精力�
 * https://github.com/forrestchang/andrej-karpathy-skills
 * https://tw93.fun/
 * https://x.com/HiTw93/status/2034627967926825175
+* https://github.com/tw93/tw93.github.io
 
 ```
  Codex 审批与沙箱配置总结
