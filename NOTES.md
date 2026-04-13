@@ -9,6 +9,7 @@
 
 * https://github.com/jayli/skills/blob/main/skills/claude-oil/SKILL.md
 * https://developers.openai.com/codex/config-reference
+* https://github.com/forrestchang/andrej-karpathy-skills
 
 ```
  Codex 审批与沙箱配置总结
