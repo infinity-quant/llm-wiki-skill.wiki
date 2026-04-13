@@ -8,6 +8,7 @@
 ```
 
 * https://github.com/jayli/skills/blob/main/skills/claude-oil/SKILL.md
+* https://developers.openai.com/codex/config-reference
 
 ```
 Codex 审批机制总结
@@ -61,3 +62,28 @@ Codex 审批机制总结
   3. 当两者冲突时，App UI 设置优先
 ```
 
+```
+model = "gpt-5.4"
+model_reasoning_effort = "medium"
+approvals_reviewer = "auto"
+personality = "pragmatic"
+approval_policy = "never"
+sandbox_mode = "workspace-write"
+[projects."/Users/carpela"]
+trust_level = "trusted"
+
+[projects."/Users/carpela/ai-landing"]
+trust_level = "trusted"
+
+[projects."/Users/carpela/workspace/workit-agents"]
+trust_level = "trusted"
+
+[projects."/Users/carpela/workspace/agent"]
+trust_level = "trusted"
+
+[tui]
+status_line = ["model-with-reasoning", "context-remaining", "current-dir", "git-branch", "context-used", "five-hour-limit", "weekly-limit", "context-window-size"]
+
+[sandbox_workspace_write]
+network_access = true
+```
