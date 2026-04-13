@@ -11,61 +11,86 @@
 * https://developers.openai.com/codex/config-reference
 
 ```
-Codex 审批机制总结
+ Codex 审批与沙箱配置总结
 
-  共性：config.toml 是共享配置
+  统一配置文件
 
-  ~/.codex/config.toml 对 CLI 和 App 都生效，是统一的配置源。两者共享以下设置：
+  所有配置通过 ~/.codex/config.toml（用户级）或 .codex/config.toml（项目级）设置。官方文档明确说明：这些配置对所有 Codex 表面（CLI、App、IDE
+  扩展）通用，不区分 CLI 和 App。
 
-  - model / model_reasoning_effort — 模型选择
-  - projects.*.trust_level — 项目信任级别，决定文件读写范围
-  - default.rules — 命令白名单，匹配的命令跳过审批直接执行
+  approval_policy — 审批策略
 
-  CLI 的审批控制
+  控制 Codex 执行操作前是否暂停等待用户确认。
 
-  CLI 通过 config.toml 中的 approval_mode 字段控制：
+  ┌────────────┬────────────────────────┐
+  │     值     │          行为          │
+  ├────────────┼────────────────────────┤
+  │ untrusted  │ 每次操作都问           │
+  ├────────────┼────────────────────────┤
+  │ on-request │ 模型主动请求确认时才问 │
+  ├────────────┼────────────────────────┤
+  │ never      │ 完全不问，直接执行     │
+  └────────────┴────────────────────────┘
 
-  ┌───────────┬────────────────────────────────────┐
-  │    值     │                行为                │
-  ├───────────┼────────────────────────────────────┤
-  │ suggest   │ 自动读写文件，shell 命令需确认     │
-  ├───────────┼────────────────────────────────────┤
-  │ auto-edit │ 自动读写文件和编辑，危险命令需确认 │
-  ├───────────┼────────────────────────────────────┤
-  │ full-auto │ 全部自动执行，不询问               │
-  └───────────┴────────────────────────────────────┘
+  注意：on-failure 已弃用。交互式场景用 on-request，非交互式用 never。
 
-  你当前 config.toml 里用的是 approvals_reviewer = "user"，这是旧字段，等价于非 full-auto 模式。
+  支持 granular 细粒度控制，可以对特定类别单独开关：
 
-  App 的审批控制
+  [approval_policy.granular]
+  sandbox_approval = true        # 沙箱升级审批
+  rules = true                   # execpolicy prompt 规则触发的审批
+  mcp_elicitations = true        # MCP elicitation 提示
+  request_permissions = true     # request_permissions 工具提示
+  skill_approval = true          # skill-script 审批
 
-  App 在设置面板 → 配置 → Approval policy 中控制，有四个级别：
+  CLI 的 --full-auto 参数等价于临时设置 approval_policy = "never"，不写入配置文件。
 
-  ┌────────────┬────────────────────────────────────────┐
-  │    选项    │                  行为                  │
-  ├────────────┼────────────────────────────────────────┤
-  │ Untrusted  │ 每次操作都问                           │
-  ├────────────┼────────────────────────────────────────┤
-  │ On failure │ 只在命令失败时问                       │
-  ├────────────┼────────────────────────────────────────┤
-  │ On request │ 模型主动请求确认时才问（你当前的设置） │
-  ├────────────┼────────────────────────────────────────┤
-  │ Never      │ 完全不问，直接执行                     │
-  └────────────┴────────────────────────────────────────┘
+  sandbox_mode — 沙箱权限
 
-  App 的设置会覆盖 config.toml 中的对应字段。
+  独立于审批策略，控制命令执行时的文件系统和网络访问：
 
-  关键差异
+  ┌────────────────────┬──────────────────┐
+  │         值         │       行为       │
+  ├────────────────────┼──────────────────┤
+  │ read-only          │ 只读             │
+  ├────────────────────┼──────────────────┤
+  │ workspace-write    │ 可写工作区目录   │
+  ├────────────────────┼──────────────────┤
+  │ danger-full-access │ 完全访问，无限制 │
+  └────────────────────┴──────────────────┘
 
-  1. CLI 和 App 的选项名称和粒度不同 — CLI 是 suggest/auto-edit/full-auto，App 是 Untrusted/On failure/On request/Never
-  2. App 额外有 Sandbox settings（Read only 等），控制命令执行的沙箱权限，CLI 没有这个独立设置
-  3. 当两者冲突时，App UI 设置优先
+  workspace-write 有子配置：
+
+  [sandbox_workspace_write]
+  writable_roots = ["/some/path"]     # 额外可写目录
+  exclude_slash_tmp = false            # 是否排除 /tmp
+  exclude_tmpdir_env_var = false       # 是否排除 $TMPDIR
+  network_access = true                # 是否允许出站网络
+
+  实验性功能：smart_approvals
+
+  [features]
+  smart_approvals = true
+
+  开启后，符合条件的审批请求会路由到 "guardian reviewer subagent" 自动审核，减少人工确认。
+
+  你的当前问题
+
+  你的 config.toml 里用的是旧字段 approvals_reviewer = "user"，这不是官方文档中的标准字段。正确的字段是 approval_policy。App GUI 下拉框改的就是
+  approval_policy。
+
+  推荐配置
+
+  approval_policy = "never"
+  sandbox_mode = "workspace-write"
+
+  去掉旧的 approvals_reviewer = "user" 字段即可。
 ```
 
 ```
 model = "gpt-5.4"
 model_reasoning_effort = "medium"
-approvals_reviewer = "auto"
+approvals_reviewer = "user"
 personality = "pragmatic"
 approval_policy = "never"
 sandbox_mode = "workspace-write"
