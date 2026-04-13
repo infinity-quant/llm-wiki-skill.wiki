@@ -1,3 +1,8 @@
+Spec + Readme + CLAUDE.md，几乎等同于全部文档了。不用再花精力写其他文档了。以后只有一个 Readme 是给人看的，其他所有文档都是给 AI 看的。
+
+
+---
+
 ```json
 {
   "env": {
@@ -15,6 +20,7 @@
  Codex 审批与沙箱配置总结
 
   统一配置文件
+
 
   所有配置通过 ~/.codex/config.toml（用户级）或 .codex/config.toml（项目级）设置。官方文档明确说明：这些配置对所有 Codex 表面（CLI、App、IDE
   扩展）通用，不区分 CLI 和 App。
