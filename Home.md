@@ -1,1 +1,1 @@
-Welcome to the llm-wiki-skill wiki!
+* https://www.humanlayer.dev/blog/writing-a-good-claude-md
