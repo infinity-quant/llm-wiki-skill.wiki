@@ -4,3 +4,6 @@ welcome
 * https://github.com/jingyaogong/minimind
 * https://github.com/stanford-cs336
 * https://mml-book.github.io/book/mml-book.pdf
+
+
+* https://github.com/joeseesun/qiaomu-opencli-skills
